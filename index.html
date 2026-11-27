@@ -221,6 +221,7 @@
       rendre();
       return true;
     } catch (e) {
+      window.qgDerniereErreur = e && e.message ? e.message : String(e);
       etat(false, navigator.onLine ? 'Erreur · ' + (e.message || 'connexion') : 'Hors ligne');
       return false;
     }
@@ -335,14 +336,17 @@
   $('gear').onclick = ouvrirSetup;
   $('setup-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const url = $('s-url').value.trim(); const key = $('s-key').value.trim();
-    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url) || !key) {
+    const brut = $('s-url').value.replace(/\s+/g, '');
+    const m = brut.match(/https:\/\/script\.google\.com\/(?:a\/[^/]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec/);
+    const url = m ? m[0] : ''; const key = $('s-key').value.trim();
+    $('s-url').value = url || brut;
+    if (!url || !key) {
       $('s-err').hidden = false; $('s-err').textContent = 'Colle le lien de l\'application Web (script.google.com) et le code secret.'; return;
     }
     cfg = { url, key };
     $('s-err').hidden = true;
     if (await charger()) { localStorage.setItem('qg.cfg', JSON.stringify(cfg)); $('setup').hidden = true; }
-    else { $('s-err').hidden = false; $('s-err').textContent = 'Connexion impossible : vérifie le lien, le code et le déploiement « Tout le monde ».'; }
+    else { $('s-err').hidden = false; $('s-err').textContent = 'Connexion impossible (' + (window.qgDerniereErreur || 'inconnue') + '). Vérifie le lien, le code et le déploiement « Tout le monde ».'; }
   });
 
   /* ---------- Démo (aperçu sans connexion) ---------- */
