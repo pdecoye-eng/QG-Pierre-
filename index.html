@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>QG</title>
+<meta name="theme-color" content="#04060c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QG">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #04060c; -webkit-tap-highlight-color: transparent; }
+  body { overscroll-behavior: none; }
+  .qg { --k: #04060c; --n1: #0a1838; --n2: #12275a; --w: #f2f5ff; --mu: #8a98bf; --line: rgba(120,150,255,.18);
+        --blue: #3d7bff; --cyan: #5cc8ff; --ok: #3ddc97; --warn: #ffb547; --bad: #ff5c7a;
+        min-height: 100%; display: grid; gap: 14px; color: var(--w);
+        padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+        background: radial-gradient(1200px 600px at 10% -10%, rgba(61,123,255,.18), transparent 60%), radial-gradient(900px 500px at 110% 110%, rgba(18,39,90,.6), transparent 60%), var(--k);
+        grid-template-rows: auto 1fr; -webkit-user-select: none; user-select: none; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .32em; display: flex; align-items: center; gap: 12px; }
+  .title i { font-style: normal; color: var(--blue); }
+  .title img { width: 26px; height: 26px; border-radius: 7px; }
+  .sub { margin: 0; color: var(--mu); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  .dot.off { background: var(--bad); box-shadow: 0 0 10px var(--bad); }
+  .gear { background: none; border: 0; color: var(--mu); font-size: 16px; padding: 4px 6px; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; min-height: 0; }
+  .card { position: relative; overflow: hidden; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 200px;
+          background: linear-gradient(160deg, var(--n2) 0%, var(--n1) 55%, #070f24 100%); border: 1px solid var(--line);
+          box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06); }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--acc), transparent 80%); box-shadow: 0 0 14px var(--acc); }
+  #heure { --acc: var(--w); background: linear-gradient(160deg, #0d0f16 0%, var(--k) 100%); }
+  #mails { --acc: var(--blue); } #agenda { --acc: #c9d6ff; } #habitudes { --acc: #8f9dff; } #idees { --acc: #ffd166; } #agents { --acc: var(--cyan); }
+  h2 { margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .22em; color: var(--mu); }
+  h2::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--acc); box-shadow: 0 0 8px var(--acc); flex: none; }
+  h2 span { flex: 1; }
+  h2 a { text-transform: none; letter-spacing: .02em; color: var(--w); font-size: 11px; text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; }
+  .clock { font-weight: 200; font-size: clamp(56px, 13vw, 116px); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; margin-top: auto; text-shadow: 0 0 30px rgba(92,200,255,.25); }
+  .date { font-size: 15px; color: var(--mu); letter-spacing: .08em; margin-bottom: auto; }
+  .date::first-letter { text-transform: uppercase; }
+  .kpis { display: flex; gap: 20px; flex-wrap: nowrap; }
+  .kpi { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  .kpi b { font-weight: 300; font-size: 34px; font-variant-numeric: tabular-nums; line-height: 1.05; }
+  .kpi span { font-size: 10px; color: var(--mu); text-transform: uppercase; letter-spacing: .16em; }
+  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; overflow: hidden; min-height: 0; }
+  .row { display: flex; align-items: center; gap: 8px; border-radius: 10px; background: rgba(4,6,12,.35); border: 1px solid rgba(120,150,255,.08); min-width: 0; }
+  .mail { flex-direction: column; align-items: stretch; gap: 1px; padding: 7px 10px; }
+  .from { font-size: 11px; color: var(--cyan); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .04em; }
+  .subj { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .unread .subj { font-weight: 600; }
+  .event { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 10px; padding: 7px 10px; }
+  .eday { grid-row: span 2; font-size: 11px; color: #c9d6ff; text-transform: uppercase; letter-spacing: .1em; min-width: 50px; }
+  .ewhen { font-size: 11px; color: var(--mu); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note { margin: 0; color: var(--mu); font-size: 12px; line-height: 1.45; }
+  .hab-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 9px 10px; background: none; border: 0; color: var(--w); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+  .hab-btn span:last-child, .idee-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .check { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--mu); display: grid; place-items: center; font-size: 12px; color: transparent; }
+  .done { border-color: rgba(61,220,151,.55); box-shadow: 0 0 12px rgba(61,220,151,.12); }
+  .done .check { background: var(--ok); border-color: var(--ok); color: #04060c; box-shadow: 0 0 10px rgba(61,220,151,.5); }
+  .done .hab-btn span:last-child { color: var(--mu); text-decoration: line-through; }
+  .x { flex: none; background: none; border: 0; color: var(--mu); cursor: pointer; padding: 9px 10px; font-size: 13px; }
+  .idee { padding-left: 10px; }
+  .idee-txt { flex: 1; min-width: 0; font-size: 13px; padding: 8px 0; }
+  .idee-txt::before { content: "✦ "; color: #ffd166; }
+  .task { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 10px; }
+  .task-agent { font-size: 10px; color: var(--cyan); text-transform: uppercase; letter-spacing: .14em; }
+  .task-txt { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .acts { display: flex; gap: 6px; }
+  .btn { border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--w); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .btn-ok { border-color: var(--ok); color: var(--ok); } .btn-no { border-color: var(--bad); color: var(--bad); }
+  .form { display: flex; gap: 8px; margin-top: auto; }
+  .input { flex: 1; min-width: 0; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(4,6,12,.6); color: var(--w); font: inherit; font-size: 14px; -webkit-user-select: text; user-select: text; }
+  .input::placeholder { color: var(--mu); }
+  .skel { min-height: 40px; border-radius: 10px; background: linear-gradient(90deg, rgba(120,150,255,.06), rgba(120,150,255,.14), rgba(120,150,255,.06)); background-size: 200% 100%; animation: sk 1.4s infinite; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .dot { animation: pulse 2.4s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .dot, .skel { animation: none; } }
+
+  @media (min-width: 700px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #heure { order: 1; } #mails { order: 2; } #agenda { order: 3; } #habitudes { order: 4; } #idees { order: 5; } #agents { order: 6; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .qg { height: 100dvh; gap: 6px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    .head { padding-bottom: 4px; }
+    .title { font-size: 12px; letter-spacing: .28em; gap: 8px; } .title img { width: 16px; height: 16px; border-radius: 4px; }
+    .sub { font-size: 9px; } .gear { font-size: 12px; padding: 0 4px; }
+    .grid { gap: 8px; grid-auto-rows: unset; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .card { min-height: 0; padding: 9px 11px; gap: 5px; border-radius: 12px; }
+    h2 { font-size: 9px; letter-spacing: .14em; } h2 a { font-size: 9px; padding: 2px 8px; }
+    .clock { font-size: 54px; } .date { font-size: 12px; }
+    .kpis { gap: 12px; } .kpi b { font-size: 20px; } .kpi span { font-size: 8px; letter-spacing: .12em; }
+    .list { gap: 4px; } .list > li:nth-child(n+3) { display: none; }
+    .mail, .event, .task { padding: 4px 8px; }
+    .subj, .idee-txt, .task-txt { font-size: 11px; } .idee-txt { padding: 5px 0; }
+    .from, .ewhen, .eday, .task-agent { font-size: 9px; }
+    .hab-btn { padding: 5px 8px; font-size: 11px; gap: 8px; } .x { padding: 5px 8px; font-size: 11px; }
+    .check { width: 16px; height: 16px; font-size: 9px; border-width: 1.5px; }
+    .input { padding: 4px 10px; font-size: 12px; } .btn { padding: 4px 10px; font-size: 11px; }
+    .note { font-size: 10px; line-height: 1.35; }
+  }
+
+  .setup { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: #04060c; }
+  .setup[hidden] { display: none; }
+  .setup-box { width: min(460px, 100%); display: flex; flex-direction: column; gap: 12px; }
+  .setup-box .input { flex: none; border-radius: 12px; padding: 10px 12px; }
+  .setup-box label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mu); }
+  .err { color: var(--bad); font-size: 12px; margin: 0; }
+</style>
+</head>
+<body>
+<div class="qg">
+  <div class="head">
+    <h1 class="title"><img src="icons/icon-192.png" alt="">QG <i>·</i> Pierre</h1>
+    <p class="sub"><span class="dot" id="dot"></span><span id="etat">En ligne · écran de contrôle</span><button class="gear" id="gear" type="button" aria-label="Réglages">⚙</button></p>
+  </div>
+  <div class="grid">
+    <section class="card" id="heure">
+      <h2><span>Heure &amp; date</span></h2>
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date"></div>
+    </section>
+    <section class="card" id="mails">
+      <h2><span>Récap mails · 48 h</span> <a href="https://mail.google.com/mail/u/0/#inbox" target="_blank" rel="noopener">Gmail</a></h2>
+      <div class="kpis"><div class="kpi"><b id="nonlus">–</b><span>non lus</span></div><div class="kpi"><b id="nbmails">–</b><span>fils reçus</span></div></div>
+      <ul class="list" id="mails-liste"><li class="skel"></li></ul>
+      <p class="note" id="mails-vide" hidden>Rien de nouveau depuis 48 h.</p>
+    </section>
+    <section class="card" id="agenda">
+      <h2><span>À venir</span> <a href="https://calendar.google.com" target="_blank" rel="noopener">Agenda</a></h2>
+      <ul class="list" id="agenda-liste"><li class="skel"></li></ul>
+      <p class="note" id="agenda-vide" hidden>Rien de prévu dans les 7 prochains jours.</p>
+    </section>
+    <section class="card" id="habitudes">
+      <h2><span>Habitudes du jour</span></h2>
+      <div class="kpis"><div class="kpi"><b id="hab-faites">–</b><span>faites auj.</span></div><div class="kpi"><b id="hab-serie">–</b><span>jours de suite</span></div></div>
+      <ul class="list" id="hab-liste"></ul>
+      <p class="note" id="hab-vide" hidden>Ajoute ta première habitude (ex. Sport, Lecture 20 min).</p>
+      <form class="form" id="hab-form"><input class="input" name="v" maxlength="40" placeholder="Nouvelle habitude" aria-label="Nouvelle habitude" autocomplete="off"><button class="btn" type="submit">Ajouter</button></form>
+    </section>
+    <section class="card" id="idees">
+      <h2><span>Boîte à idées</span></h2>
+      <div class="kpis"><div class="kpi"><b id="nbidees">–</b><span>idées notées</span></div></div>
+      <ul class="list" id="idees-liste"></ul>
+      <p class="note" id="idees-vide" hidden>Note ta première idée : un concept, un client, un nom de boîte…</p>
+      <form class="form" id="idee-form"><input class="input" name="v" maxlength="140" placeholder="Une idée ?" aria-label="Nouvelle idée" autocomplete="off"><button class="btn" type="submit">Noter</button></form>
+    </section>
+    <section class="card" id="agents">
+      <h2><span>Agents IA</span></h2>
+      <div class="kpis"><div class="kpi"><b id="avalider">–</b><span>à valider</span></div><div class="kpi"><b id="actifs">–</b><span>agents actifs</span></div></div>
+      <ul class="list" id="agents-liste"></ul>
+      <p class="note" id="agents-vide" hidden>Aucun agent branché pour l'instant. Leurs tâches à valider arriveront ici.</p>
+    </section>
+  </div>
+</div>
+
+<div class="setup qg" id="setup" hidden>
+  <form class="setup-box" id="setup-form">
+    <h1 class="title"><img src="icons/icon-192.png" alt="">QG <i>·</i> Connexion</h1>
+    <label for="s-url">Lien de l'application Web (Apps Script)</label>
+    <input class="input" id="s-url" name="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    <label for="s-key">Code secret</label>
+    <input class="input" id="s-key" name="key" placeholder="qg-…" autocomplete="off">
+    <p class="err" id="s-err" hidden></p>
+    <button class="btn" type="submit">Connecter</button>
+  </form>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const TZ = 'Europe/Paris';
+  const DEMO = /[?&]demo/.test(location.search);
+  let cfg = null;
+  try { cfg = JSON.parse(localStorage.getItem('qg.cfg') || 'null'); } catch (e) {}
+  let data = null;
+
+  /* ---------- Horloge ---------- */
+  const tick = () => {
+    const d = new Date();
+    $('clock').textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
+    $('date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ });
+  };
+  tick(); setInterval(tick, 1000);
+
+  /* ---------- Écran toujours allumé (si l'appareil le permet) ---------- */
+  let lock = null;
+  const keepAwake = async () => { try { if ('wakeLock' in navigator && !document.hidden) lock = await navigator.wakeLock.request('screen'); } catch (e) {} };
+  keepAwake();
+
+  /* ---------- Réseau ---------- */
+  const aujourdhui = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+  async function api(action, params = {}) {
+    if (DEMO) return demo(action, params);
+    const u = new URL(cfg.url);
+    u.searchParams.set('key', cfg.key);
+    u.searchParams.set('action', action);
+    Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+    const r = await fetch(u.toString(), { redirect: 'follow' });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    return j;
+  }
+  function etat(ok, msg) {
+    $('dot').classList.toggle('off', !ok);
+    $('etat').textContent = msg;
+  }
+  async function charger(action = 'data', params) {
+    try {
+      data = await api(action, params);
+      try { localStorage.setItem('qg.cache', JSON.stringify(data)); } catch (e) {}
+      etat(true, 'En ligne · écran de contrôle');
+      rendre();
+      return true;
+    } catch (e) {
+      etat(false, navigator.onLine ? 'Erreur · ' + (e.message || 'connexion') : 'Hors ligne');
+      return false;
+    }
+  }
+
+  /* ---------- Affichage ---------- */
+  const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  const nomExp = (s) => { const m = /^\s*"?([^"<]+?)"?\s*<[^>]+>\s*$/.exec(s || ''); return m ? m[1] : (s || ''); };
+  const hm = (s) => new Date(s).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
+  const jour = (e) => (e.journee ? new Date(e.debut + 'T12:00:00') : new Date(e.debut)).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', timeZone: TZ });
+
+  function serie(habs, jours) {
+    const ids = habs.map((h) => h.id);
+    const complet = (k) => ids.length > 0 && Array.isArray(jours[k]) && ids.every((i) => jours[k].includes(i));
+    const cle = (d) => d.toLocaleDateString('en-CA', { timeZone: TZ });
+    const d = new Date(); let n = 0;
+    if (!complet(cle(d))) d.setDate(d.getDate() - 1);
+    while (complet(cle(d)) && n < 3650) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+
+  function rendre() {
+    if (!data) return;
+    // Mails
+    $('nonlus').textContent = data.nonLus ?? 0;
+    $('nbmails').textContent = (data.mails || []).length;
+    const ml = $('mails-liste'); ml.replaceChildren();
+    (data.mails || []).slice(0, 4).forEach((m) => {
+      const li = el('li', 'row mail' + (m.nonLu ? ' unread' : ''));
+      li.append(el('span', 'from', nomExp(m.de)), el('span', 'subj', m.objet));
+      ml.append(li);
+    });
+    $('mails-vide').hidden = (data.mails || []).length > 0;
+    // Agenda
+    const al = $('agenda-liste'); al.replaceChildren();
+    (data.agenda || []).slice(0, 4).forEach((e) => {
+      const li = el('li', 'row event');
+      li.append(el('span', 'eday', jour(e)), el('span', 'subj', e.titre),
+        el('span', 'ewhen', (e.journee ? 'Toute la journée' : hm(e.debut) + ' – ' + hm(e.fin)) + (e.lieu ? ' · ' + e.lieu : '')));
+      al.append(li);
+    });
+    $('agenda-vide').hidden = (data.agenda || []).length > 0;
+    // Habitudes
+    const habs = data.habitudes || []; const jours = data.jours || {};
+    const faits = new Set(jours[aujourdhui()] || []);
+    $('hab-faites').textContent = habs.filter((h) => faits.has(h.id)).length;
+    $('hab-serie').textContent = serie(habs, jours);
+    const hl = $('hab-liste'); hl.replaceChildren();
+    habs.forEach((h) => {
+      const li = el('li', 'row' + (faits.has(h.id) ? ' done' : ''));
+      const b = el('button', 'hab-btn'); b.type = 'button';
+      b.append(el('span', 'check', '✓'), el('span', null, h.nom));
+      b.onclick = () => {
+        li.classList.toggle('done');
+        const j = (data.jours[aujourdhui()] = data.jours[aujourdhui()] || []);
+        const i = j.indexOf(h.id); if (i >= 0) j.splice(i, 1); else j.push(h.id);
+        charger('toggleHabit', { id: h.id, date: aujourdhui() });
+      };
+      const x = el('button', 'x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Supprimer');
+      x.onclick = () => { li.remove(); charger('delHabit', { id: h.id }); };
+      li.append(b, x); hl.append(li);
+    });
+    $('hab-vide').hidden = habs.length > 0;
+    // Idées
+    const idees = (data.idees || []).slice().sort((a, b) => String(b.cree).localeCompare(String(a.cree)));
+    $('nbidees').textContent = idees.length;
+    const il = $('idees-liste'); il.replaceChildren();
+    idees.slice(0, 4).forEach((t) => {
+      const li = el('li', 'row idee'); const s = el('span', 'idee-txt', t.texte); s.title = t.texte;
+      const x = el('button', 'x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Supprimer');
+      x.onclick = () => { li.remove(); charger('delIdee', { id: t.id }); };
+      li.append(s, x); il.append(li);
+    });
+    $('idees-vide').hidden = idees.length > 0;
+    // Agents
+    const taches = data.agents || [];
+    $('avalider').textContent = taches.filter((t) => t.statut === 'a_valider').length;
+    $('actifs').textContent = new Set(taches.map((t) => t.agent).filter(Boolean)).size;
+    const gl = $('agents-liste'); gl.replaceChildren();
+    taches.slice().sort((a, b) => (a.statut === 'a_valider' ? 0 : 1) - (b.statut === 'a_valider' ? 0 : 1) || String(b.cree).localeCompare(String(a.cree)))
+      .slice(0, 3).forEach((t) => {
+        const li = el('li', 'row task'); const g = el('div');
+        g.append(el('div', 'task-agent', t.agent || 'Agent'), el('div', 'task-txt', t.tache));
+        const d = el('div', 'acts');
+        if (t.statut === 'a_valider') {
+          [['valide', '✓ Valider', 'btn btn-ok'], ['refuse', '✗ Refuser', 'btn btn-no']].forEach(([st, lab, cls]) => {
+            const b = el('button', cls, lab); b.type = 'button';
+            b.onclick = () => { d.replaceChildren(el('span', 'note', '…')); charger('decide', { id: t.id, statut: st }); };
+            d.append(b);
+          });
+        } else d.append(el('span', 'note', t.statut === 'valide' ? 'Validé' : t.statut === 'refuse' ? 'Refusé' : (t.statut || '')));
+        li.append(g, d); gl.append(li);
+      });
+    $('agents-vide').hidden = taches.length > 0;
+  }
+
+  /* ---------- Formulaires ---------- */
+  const brancher = (formId, action, champ) => $(formId).addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = e.target.elements.v; const v = inp.value.trim();
+    if (!v) return; inp.value = ''; inp.blur();
+    charger(action, { [champ]: v });
+  });
+  brancher('hab-form', 'addHabit', 'nom');
+  brancher('idee-form', 'addIdee', 'texte');
+
+  /* ---------- Connexion ---------- */
+  function ouvrirSetup() {
+    $('setup').hidden = false;
+    if (cfg) { $('s-url').value = cfg.url; $('s-key').value = cfg.key; }
+  }
+  $('gear').onclick = ouvrirSetup;
+  $('setup-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = $('s-url').value.trim(); const key = $('s-key').value.trim();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url) || !key) {
+      $('s-err').hidden = false; $('s-err').textContent = 'Colle le lien de l\'application Web (script.google.com) et le code secret.'; return;
+    }
+    cfg = { url, key };
+    $('s-err').hidden = true;
+    if (await charger()) { localStorage.setItem('qg.cfg', JSON.stringify(cfg)); $('setup').hidden = true; }
+    else { $('s-err').hidden = false; $('s-err').textContent = 'Connexion impossible : vérifie le lien, le code et le déploiement « Tout le monde ».'; }
+  });
+
+  /* ---------- Démo (aperçu sans connexion) ---------- */
+  function demo(action, p) {
+    const now = new Date(); const at = (dd, h, m) => { const d = new Date(now); d.setDate(d.getDate() + dd); d.setHours(h, m, 0, 0); return d.toISOString(); };
+    data = data || { nonLus: 2, mails: [{ de: 'Amazon <order-update@amazon.fr>', objet: 'Livré : « BlueSwan avec Coque MacBook... »', nonLu: true }, { de: 'account-update@amazon.fr', objet: 'amazon.fr : Tentative de connexion' }],
+      agenda: [{ titre: 'Entreprise (Paris)', debut: at(3, 9, 30), fin: at(3, 17, 30), lieu: 'Paris' }, { titre: 'Entreprise (Paris)', debut: at(4, 9, 30), fin: at(4, 17, 30), lieu: 'Paris' }],
+      habitudes: [{ id: 'a', nom: 'Sport', cree: '1' }, { id: 'b', nom: 'Lecture 20 min', cree: '2' }], jours: { [aujourdhui()]: ['a'] },
+      idees: [{ id: 'i1', texte: 'Agent IA qui trie les mails de réclamation', cree: '2' }, { id: 'i2', texte: 'Audit conso eau des data centers en Isère', cree: '1' }], agents: [] };
+    return Promise.resolve(data);
+  }
+
+  /* ---------- Démarrage ---------- */
+  try { const c = JSON.parse(localStorage.getItem('qg.cache') || 'null'); if (c && !DEMO) { data = c; rendre(); } } catch (e) {}
+  if (DEMO || cfg) charger(); else ouvrirSetup();
+  setInterval(() => { if (!document.hidden && (cfg || DEMO)) charger(); }, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); if (cfg) charger(); } });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
